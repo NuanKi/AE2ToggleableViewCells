@@ -14,7 +14,27 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-version = mod_version
+def getLatestGitTag = {
+    def tagPattern = "mc${minecraft_version}-v*"
+    def process = new ProcessBuilder('git', '-c', "safe.directory=${rootDir.absolutePath.replace('\\', '/')}", 'describe', '--tags', '--abbrev=0', '--match', tagPattern)
+            .directory(rootDir)
+            .redirectErrorStream(true)
+            .start()
+    def output = process.inputStream.getText('UTF-8').trim()
+    def exitValue = process.waitFor()
+
+    if (exitValue != 0) {
+        logger.warn("mod_version is empty and no Git tag matching ${tagPattern} could be found. Set mod_version in gradle.properties or create a tag like mc${minecraft_version}-v1.0.0.")
+        return 'NO-GIT-TAG-SET'
+    }
+
+    output.replaceFirst(/^mc[0-9][0-9A-Za-z.+_-]*-v/, '')
+}
+
+def configuredModVersion = providers.gradleProperty('mod_version').orElse('').get().trim()
+def resolvedModVersion = configuredModVersion ?: getLatestGitTag()
+
+version = resolvedModVersion
 group = mod_group_id
 
 sourceSets.main.resources {
@@ -27,15 +47,67 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    mavenLocal()
+    mavenCentral()
+    maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
+    maven {
+        name = "Forge"
+        url = "https://maven.minecraftforge.net"
+    }
+    maven {
+        name = "Jared's maven"
+        url = "https://maven.blamejared.com/"
+    }
+    maven {
+        name = "Lat's maven"
+        url = "https://maven.latvian.dev/releases"
+    }
+    maven {
+        url = "https://maven.architectury.dev"
+    }
+    maven {
+        name = "Mod maven"
+        url = "https://modmaven.dev/"
+    }
+    maven {
+        url "https://www.cursemaven.com"
+    }
+    maven {
+        name = "OctoStudios"
+        url = uri("https://maven.octo-studios.com/releases")
+    }
+    //Needed for KubeJS
+    maven {
+        url 'https://jitpack.io'
+    }
+    maven {
+        name = "TerraformersMC"
+        url = "https://maven.terraformersmc.com/"
+    }
+    maven {
+        name = "Alec Repository"
+        url = 'https://maven.degrassi.es/releases'
+    }
 }
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-${mod_loader}-${minecraft_version}"
 }
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+tasks.register('devJar', Jar) {
+    archiveClassifier.set('dev')
+    from sourceSets.main.output
+}
+
+artifacts {
+    archives tasks.named('devJar')
+}
 
 neoForge {
     // Specify the version of NeoForge to use.
@@ -118,27 +190,19 @@ configurations {
 }
 
 dependencies {
-    // Example optional mod dependency with JEI
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
-    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
-    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
-    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    implementation "net.neoforged:neoforge:${neo_version}"
+    compileOnly localRuntime("org.appliedenergistics:appliedenergistics2:${ae2_version}")
+    compileOnly localRuntime("org.appliedenergistics:guideme:${guideme_version}")
+    compileOnly localRuntime("mcjty.theoneprobe:theoneprobe:${top_version}") {transitive = false}
+    localRuntime "curse.maven:architectury-419699:5786327"
+    localRuntime "curse.maven:ftblibray-404465:7746959"
+    localRuntime "curse.maven:nbtedit-reborn-410811:7608733"
+    localRuntime "curse.maven:ae2viewcellfix-1360569:7592638"
+    localRuntime "curse.maven:toggleViewCell-1141472:7122886"
+    localRuntime "curse.maven:reconfigured-457570:7276577"
 
-    // Example mod dependency using a mod jar from ./libs with a flat dir repository
-    // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
-    // The group id is ignored when searching -- in this case, it is "blank"
-    // implementation "blank:coolmod-${mc_version}:${coolmod_version}"
-
-    // Example mod dependency using a file as dependency
-    // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
-
-    // Example project dependency using a sister or child project:
-    // implementation project(":myproject")
-
-    // For more info:
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -152,7 +216,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
-            mod_version            : mod_version,
+            mod_version            : resolvedModVersion,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
