@@ -1,0 +1,13 @@
+{
+  "itemGroup.ae2toggleableviewcells": "Example Mod Tab",
+  "block.ae2toggleableviewcells.example_block": "Example Block",
+  "item.ae2toggleableviewcells.example_item": "Example Item",
+
+  "ae2toggleableviewcells.configuration.title": "AE2 Toggleable View Cells Configs",
+  "ae2toggleableviewcells.configuration.section.ae2toggleableviewcells.common.toml": "AE2 Toggleable View Cells Configs",
+  "ae2toggleableviewcells.configuration.section.ae2toggleableviewcells.common.toml.title": "AE2 Toggleable View Cells Configs",
+  "ae2toggleableviewcells.configuration.items": "Item List",
+  "ae2toggleableviewcells.configuration.logDirtBlock": "Log Dirt Block",
+  "ae2toggleableviewcells.configuration.magicNumberIntroduction": "Magic Number Text",
+  "ae2toggleableviewcells.configuration.magicNumber": "Magic Number"
+}
