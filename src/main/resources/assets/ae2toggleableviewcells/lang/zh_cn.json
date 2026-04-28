@@ -1,0 +1,8 @@
+{
+  "tooltip.ae2toggleableviewcells.view_cell.filter": "过滤器：%s",
+  "tooltip.ae2toggleableviewcells.view_cell.state.enabled": "已启用",
+  "tooltip.ae2toggleableviewcells.view_cell.state.disabled": "已禁用",
+  "chat.ae2toggleableviewcells.view_cell.filter_prefix": "显示元件过滤器：",
+  "chat.ae2toggleableviewcells.view_cell.state.enabled": "已启用",
+  "chat.ae2toggleableviewcells.view_cell.state.disabled": "已禁用"
+}

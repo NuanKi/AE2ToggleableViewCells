@@ -200,6 +200,8 @@ dependencies {
     localRuntime "curse.maven:ae2viewcellfix-1360569:7592638"
     localRuntime "curse.maven:toggleViewCell-1141472:7122886"
     localRuntime "curse.maven:reconfigured-457570:7276577"
+    localRuntime "curse.maven:modIDViewCells-1456030:7997102"
+    localRuntime "curse.maven:wtlib-459929:7693114"
 
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"

@@ -2,7 +2,13 @@
   "required": true,
   "package": "me.emvoh.ae2toggleableviewcells.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "MixinMEStorageMenuViewCells",
+    "MixinViewCellItemCreateFilter"
+  ],
+  "client": [
+    "client.MixinMEStorageScreenMiddleClick"
+  ],
   "injectors": {
     "defaultRequire": 1
   },
